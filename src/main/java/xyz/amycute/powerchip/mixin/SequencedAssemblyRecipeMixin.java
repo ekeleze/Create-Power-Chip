@@ -46,36 +46,17 @@ public abstract class SequencedAssemblyRecipeMixin
         CompoundTag schematicTag = inputTag.getCompound(ModNbt.NBT_SCHEMATIC).copy();
         HolderLookup.Provider registries = Registries.get();
 
-        if (isFinalChip && ChipComponent.exceedsMaxDepth(registries, schematicTag))
-        {
-            forceIncomplete(schematicTag, cir);
-            return;
-        }
-
-        int size = -1;
         if (isFinalChip)
         {
-            size = ChipComponent.designatedSize(registries, schematicTag);
+            int size = ChipComponent.designatedSize(registries, schematicTag);
             if (size < 0)
             {
                 forceIncomplete(schematicTag, cir);
                 return;
             }
 
-            if (ChipComponent.exceedsMaxPower(registries, schematicTag, size))
-            {
-                forceIncomplete(schematicTag, cir);
-                return;
-            }
-
             result = new ItemStack(ModItems.chip(size));
-        }
 
-        CompoundTag outTag = result.has(DataComponents.CUSTOM_DATA) ? result.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
-        outTag.put(ModNbt.NBT_SCHEMATIC, schematicTag.copy());
-        result.set(DataComponents.CUSTOM_DATA, CustomData.of(outTag));
-        if (isFinalChip)
-        {
             String chipName = findChipName(registries, schematicTag);
             result.set(DataComponents.CUSTOM_NAME, Component.literal(chipName != null ? chipName : "CHIP"));
 
@@ -83,6 +64,10 @@ public abstract class SequencedAssemblyRecipeMixin
             loreLines.add(Component.literal(size + " Pins").withStyle(ChatFormatting.DARK_GRAY));
             result.set(DataComponents.LORE, new ItemLore(loreLines));
         }
+
+        CompoundTag outTag = result.has(DataComponents.CUSTOM_DATA) ? result.get(DataComponents.CUSTOM_DATA).copyTag() : new CompoundTag();
+        outTag.put(ModNbt.NBT_SCHEMATIC, schematicTag.copy());
+        result.set(DataComponents.CUSTOM_DATA, CustomData.of(outTag));
 
         cir.setReturnValue(result);
     }

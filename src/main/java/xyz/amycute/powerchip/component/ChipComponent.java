@@ -46,8 +46,6 @@ public class ChipComponent extends OrientableComponent implements IRenderedCompo
 {
     public static final int[] SIZES = new int[]{ 4, 6, 8, 10, 12, 14, 16, 20, 24 };
     public static final int GLOBAL_MAX_IO = SIZES[SIZES.length - 1];
-    public static final int MAX_CHIP_DEPTH = 5;
-    public static final float MAX_POWER_PER_PIN = 1500f;
     public static final SchematicProperty SCHEMATIC = new SchematicProperty(PowerChips.MOD_ID, "chip_schematic");
 
     private final int pinCount;
@@ -117,7 +115,6 @@ public class ChipComponent extends OrientableComponent implements IRenderedCompo
 
     private static int getChipDepth(HolderLookup.Provider registries, CompoundTag schematicTag, int currentDepth)
     {
-        if (currentDepth >= MAX_CHIP_DEPTH) return currentDepth;
         if (schematicTag == null || schematicTag.isEmpty()) return currentDepth;
 
         CircuitSchematic schematic = CircuitSchematic.fromNbt(registries, schematicTag);
@@ -136,14 +133,8 @@ public class ChipComponent extends OrientableComponent implements IRenderedCompo
             int depth = getChipDepth(registries, innerSchematic, currentDepth + 1);
 
             if (depth > maxDepth) maxDepth = depth;
-            if (maxDepth >= MAX_CHIP_DEPTH) break;
         }
         return maxDepth;
-    }
-
-    public static boolean exceedsMaxDepth(HolderLookup.Provider registries, CompoundTag schematicTag)
-    {
-        return getChipDepth(registries, schematicTag) >= MAX_CHIP_DEPTH;
     }
 
     public static float totalDissipatedPower(HolderLookup.Provider registries, CompoundTag schematicTag)
@@ -179,11 +170,6 @@ public class ChipComponent extends OrientableComponent implements IRenderedCompo
             total += dissipationFactor * (overheatTemperature - ThermalBehaviour.STANDARD_TEMPERATURE);
         }
         return total;
-    }
-
-    public static boolean exceedsMaxPower(HolderLookup.Provider registries, CompoundTag schematicTag, int pinCount)
-    {
-        return totalDissipatedPower(registries, schematicTag) > MAX_POWER_PER_PIN * pinCount;
     }
 
     @Override
